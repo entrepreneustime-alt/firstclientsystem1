@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The First Client System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --orange: #FF4D00;
+    --dark: #0D0D0D;
+    --navy: #1A1A2E;
+    --cream: #F5F0E8;
+    --mid: #888;
+    --light: #E8E4DC;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(13,13,13,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,77,0,0.15);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--orange); letter-spacing: 2px; }
+  .nav-cta {
+    background: var(--orange); color: #fff;
+    padding: 10px 22px; border-radius: 4px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    text-decoration: none; transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,77,0,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,77,0,0.12);
+    border: 1px solid rgba(255,77,0,0.3);
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 12px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--orange);
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge span { width: 6px; height: 6px; background: var(--orange); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 .accent { color: var(--orange); display: block; }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: rgba(245,240,232,0.65);
+    max-width: 540px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-cta-group {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--orange); color: #fff;
+    padding: 16px 36px; border-radius: 6px;
+    font-size: 15px; font-weight: 700;
+    text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 0 0 rgba(255,77,0,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,77,0,0.35); }
+  .btn-secondary {
+    background: transparent; color: var(--cream);
+    padding: 16px 36px; border-radius: 6px;
+    font-size: 15px; font-weight: 500;
+    text-decoration: none; border: 1px solid rgba(245,240,232,0.2);
+    transition: border-color 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(245,240,232,0.5); }
+
+  .hero-proof {
+    margin-top: 52px;
+    display: flex; align-items: center; gap: 20px;
+    font-size: 13px; color: var(--mid);
+    animation: fadeUp 0.6s 0.4s ease both;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .proof-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.15); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── PAIN SECTION ── */
+  .pain {
+    padding: 80px 24px;
+    max-width: 720px; margin: 0 auto;
+    text-align: center;
+  }
+  .pain h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+  .pain p { font-size: 17px; color: rgba(245,240,232,0.7); line-height: 1.75; margin-bottom: 16px; }
+  .pain-list { list-style: none; text-align: left; margin: 32px auto; max-width: 480px; }
+  .pain-list li {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 16px; color: rgba(245,240,232,0.8); line-height: 1.5;
+  }
+  .pain-list li::before { content: "✗"; color: var(--orange); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+  /* ── WHAT YOU GET ── */
+  .what {
+    background: var(--navy);
+    padding: 80px 24px;
+  }
+  .what-inner { max-width: 960px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .what h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px; margin-bottom: 48px;
+    line-height: 1.1;
+  }
+  .chapters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2px;
+  }
+  .chapter-card {
+    background: rgba(255,255,255,0.03);
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s, border-color 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .chapter-card:hover { background: rgba(255,77,0,0.05); border-color: rgba(255,77,0,0.2); }
+  .chapter-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--orange);
+    letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .chapter-card h3 { font-size: 15px; font-weight: 700; color: var(--cream); margin-bottom: 8px; line-height: 1.3; }
+  .chapter-card p { font-size: 13px; color: var(--mid); line-height: 1.6; }
+
+  /* ── SOCIAL PROOF / TESTIMONIALS ── */
+  .testimonials {
+    padding: 80px 24px;
+    max-width: 960px; margin: 0 auto;
+  }
+  .testimonials h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px; margin-bottom: 48px;
+    line-height: 1.1;
+  }
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .testimonial-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 28px;
+    position: relative;
+  }
+  .testimonial-card.placeholder {
+    border: 1.5px dashed rgba(255,77,0,0.25);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 160px; text-align: center;
+  }
+  .placeholder-icon { font-size: 28px; margin-bottom: 10px; opacity: 0.4; }
+  .placeholder-text { font-size: 13px; color: var(--mid); font-style: italic; }
+  .placeholder-sub { font-size: 11px; color: rgba(136,136,136,0.6); margin-top: 6px; }
+  .quote-mark { font-size: 48px; line-height: 1; color: var(--orange); opacity: 0.4; font-family: Georgia, serif; margin-bottom: 8px; }
+  .testimonial-text { font-size: 15px; line-height: 1.7; color: rgba(245,240,232,0.85); margin-bottom: 20px; font-style: italic; }
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+  .author-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--orange); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+  }
+  .author-name { font-size: 14px; font-weight: 600; color: var(--cream); }
+  .author-role { font-size: 12px; color: var(--mid); }
+
+  /* ── WHAT'S INSIDE ── */
+  .inside {
+    background: var(--navy);
+    padding: 80px 24px;
+  }
+  .inside-inner { max-width: 720px; margin: 0 auto; }
+  .inside h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px; margin-bottom: 40px; line-height: 1.1;
+  }
+  .include-list { list-style: none; }
+  .include-list li {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 15px; color: rgba(245,240,232,0.85); line-height: 1.5;
+  }
+  .include-list li:last-child { border-bottom: none; }
+  .check { color: var(--orange); font-weight: 700; flex-shrink: 0; margin-top: 2px; font-size: 16px; }
+
+  /* ── PRICING ── */
+  .pricing {
+    padding: 80px 24px;
+    text-align: center;
+  }
+  .pricing h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px; margin-bottom: 12px; line-height: 1.1;
+  }
+  .pricing-sub { font-size: 16px; color: var(--mid); margin-bottom: 48px; }
+  .price-card {
+    max-width: 420px; margin: 0 auto;
+    background: var(--navy);
+    border: 1px solid rgba(255,77,0,0.3);
+    border-radius: 12px; padding: 48px 40px;
+    position: relative; overflow: hidden;
+  }
+  .price-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--orange);
+  }
+  .price-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); margin-bottom: 20px; }
+  .price-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; line-height: 1; color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .price-currency { font-size: 28px; vertical-align: top; margin-top: 12px; display: inline-block; }
+  .price-period { font-size: 14px; color: var(--mid); margin-bottom: 32px; }
+  .price-features { list-style: none; text-align: left; margin-bottom: 36px; }
+  .price-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 14px; color: rgba(245,240,232,0.8); line-height: 1.4;
+  }
+  .price-features li:last-child { border-bottom: none; }
+  .price-features .check { font-size: 14px; }
+  .price-note { font-size: 12px; color: var(--mid); margin-top: 20px; font-style: italic; }
+
+  /* ── FAQ ── */
+  .faq { padding: 80px 24px; max-width: 640px; margin: 0 auto; }
+  .faq h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px; margin-bottom: 40px; line-height: 1.1;
+  }
+  .faq-item { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 20px 0; cursor: pointer; }
+  .faq-q { font-size: 15px; font-weight: 600; color: var(--cream); display: flex; justify-content: space-between; align-items: center; }
+  .faq-q span { color: var(--orange); font-size: 20px; transition: transform 0.3s; flex-shrink: 0; }
+  .faq-a { font-size: 14px; color: var(--mid); line-height: 1.7; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, margin-top 0.3s; }
+  .faq-item.open .faq-a { max-height: 200px; margin-top: 12px; }
+  .faq-item.open .faq-q span { transform: rotate(45deg); }
+
+  /* ── FINAL CTA ── */
+  .final-cta {
+    background: var(--orange);
+    padding: 80px 24px;
+    text-align: center;
+  }
+  .final-cta h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing: 2px; color: #fff;
+    margin-bottom: 16px; line-height: 1.1;
+  }
+  .final-cta p { font-size: 16px; color: rgba(255,255,255,0.8); margin-bottom: 36px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .btn-white {
+    background: #fff; color: var(--orange);
+    padding: 18px 44px; border-radius: 6px;
+    font-size: 16px; font-weight: 800;
+    text-decoration: none; display: inline-block;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 32px 24px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px; color: var(--mid);
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 100px 20px 60px; }
+    .price-card { padding: 36px 24px; }
+  }
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1653403542673175');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1653403542673175&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">First Client System</div>
+  <a href="https://zovelo.gumroad.com/l/zerotofirstclient" class="nav-cta">Get It Now →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span></span> The Complete Freelancer System</div>
+  <h1>
+    Land Your<br>
+    <span class="accent">First Client.</span>
+  </h1>
+  <p class="hero-sub">The step-by-step system for freelancers who have real skills but can't seem to get anyone to pay for them.</p>
+  <div class="hero-cta-group">
+    <a href="https://zovelo.gumroad.com/l/zerotofirstclient" class="btn-primary">Get Instant Access →</a>
+    <a href="#inside" class="btn-secondary">See What's Inside</a>
+  </div>
+  <div class="hero-proof">
+    <span>✓ 15 Chapters</span>
+    <div class="proof-divider"></div>
+    <span>✓ 9 Copy-Paste Templates</span>
+    <div class="proof-divider"></div>
+    <span>✓ 30-Day Action Plan</span>
+    <div class="proof-divider"></div>
+    <span>✓ Instant PDF Download</span>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="pain">
+  <h2>Sound Familiar?</h2>
+  <ul class="pain-list">
+    <li>You've sent dozens of DMs and nobody replies</li>
+    <li>You know you have the skills but can't prove it without a case study</li>
+    <li>You keep getting passed over for middlemen and agencies</li>
+    <li>Cold emails go straight to spam — or get ignored completely</li>
+    <li>You've tried Upwork and Fiverr but can't get traction</li>
+    <li>You've been "almost" landing clients for months</li>
+  </ul>
+  <p style="color:rgba(245,240,232,0.9); font-weight:600; font-size:18px;">The problem isn't your skill. It's that nobody trusts you yet.</p>
+  <p>This guide gives you the exact system to fix that — built from real conversations with real struggling freelancers.</p>
+</section>
+
+<!-- WHAT'S INSIDE -->
+<section class="what" id="inside">
+  <div class="what-inner">
+    <div class="section-label">What's Inside</div>
+    <h2>15 Chapters.<br>Zero Fluff.</h2>
+    <div class="chapters-grid">
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 01</div>
+        <h3>The Real Problem</h3>
+        <p>Why trust is the only thing blocking you — and how to build it from zero.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 02</div>
+        <h3>The Agency Route</h3>
+        <p>Get proof without needing a paying client first. The loop-breaker.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 03</div>
+        <h3>Where To Find Leads</h3>
+        <p>Reddit, Instagram, LinkedIn + AI prospecting that finds 100 leads in 5 mins.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 04</div>
+        <h3>Client Platforms</h3>
+        <p>Upwork, Fiverr, Contra, Toptal, PeoplePerHour — which one is right for you.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 05</div>
+        <h3>Lead Gen Tools</h3>
+        <p>clay.com, hunter.io, apollo.io — the exact tools pros use to find anyone.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 06</div>
+        <h3>Niche Outreach Prompts</h3>
+        <p>Exact DM scripts for web dev, copywriter, designer, SMM, video editor.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 07</div>
+        <h3>The 4-Line Framework</h3>
+        <p>The exact message structure behind outreach that actually converts.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 08</div>
+        <h3>Cold DM Mastery</h3>
+        <p>3 DM types, what to say when they reply, and rules that get results.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 09</div>
+        <h3>The Follow-Up System</h3>
+        <p>The 3-message 5-day sequence that recovers lost leads without being annoying.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 10</div>
+        <h3>Build a Case Study</h3>
+        <p>The 5-part formula that turns free work into proof that sells itself.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 11</div>
+        <h3>Convert Proof to Clients</h3>
+        <p>5 places to put your case study so it works for you 24/7.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 12</div>
+        <h3>Client Onboarding</h3>
+        <p>Contracts, welcome messages, invoices, portals — look like a pro from day one.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 13</div>
+        <h3>9 Ready-To-Use Templates</h3>
+        <p>Copy, paste, personalise. Welcome messages, delivery, testimonial requests.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 14</div>
+        <h3>Pricing Strategy</h3>
+        <p>What to charge at every stage — and exactly when to raise your rates.</p>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-num">CHAPTER 15</div>
+        <h3>Personal Brand</h3>
+        <p>How 300 followers is enough to get clients — if you do this one thing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-label">Real Results</div>
+  <h2>What People Are Saying</h2>
+  <div class="testimonial-grid">
+
+    <!-- REAL TESTIMONIAL — Faizan -->
+    <div class="testimonial-card">
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">Good stack man — solid resource. Exactly what I needed.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">F</div>
+        <div>
+          <div class="author-name">Faizan M.</div>
+          <div class="author-role">Freelancer, CRO Specialist</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER 1 -->
+    <div class="testimonial-card placeholder">
+      <div class="placeholder-icon">⭐</div>
+      <div class="placeholder-text">Testimonial coming soon</div>
+      <div class="placeholder-sub">Beta tester feedback in 5 days</div>
+    </div>
+
+    <!-- PLACEHOLDER 2 -->
+    <div class="testimonial-card placeholder">
+      <div class="placeholder-icon">⭐</div>
+      <div class="placeholder-text">Testimonial coming soon</div>
+      <div class="placeholder-sub">Beta tester feedback in 5 days</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- INCLUDES -->
+<section class="inside" id="includes">
+  <div class="inside-inner">
+    <div class="section-label">Everything You Get</div>
+    <h2>Your Complete Package</h2>
+    <ul class="include-list">
+      <li><span class="check">✓</span> The First Client System PDF — 15 chapters, 100+ pages</li>
+      <li><span class="check">✓</span> 9 copy-paste client templates (welcome, delivery, invoice, testimonial)</li>
+      <li><span class="check">✓</span> 5 niche-specific outreach DM scripts ready to send today</li>
+      <li><span class="check">✓</span> The 3-message follow-up sequence — Day 1, Day 2, Day 5</li>
+      <li><span class="check">✓</span> AI prospecting prompt — find 100 leads in 5 minutes free</li>
+      <li><span class="check">✓</span> 30-day action plan broken down week by week and day by day</li>
+      <li><span class="check">✓</span> Lifetime access + free updates as the guide improves</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label">Simple Pricing</div>
+  <h2>One Price. Lifetime Access.</h2>
+  <p class="pricing-sub">No subscriptions. No upsells. Just the system.</p>
+  <div class="price-card">
+    <div class="price-label">Complete Package</div>
+    <div class="price-amount"><span class="price-currency">₹</span>299</div>
+    <p class="price-period">One-time payment · Instant PDF download</p>
+    <ul class="price-features">
+      <li><span class="check">✓</span> Full 15-chapter guide (100+ pages)</li>
+      <li><span class="check">✓</span> 9 ready-to-use client templates</li>
+      <li><span class="check">✓</span> 5 niche outreach scripts</li>
+      <li><span class="check">✓</span> Follow-up system + 30-day blueprint</li>
+      <li><span class="check">✓</span> Free updates forever</li>
+    </ul>
+    <a href="https://zovelo.gumroad.com/l/zerotofirstclient" class="btn-primary" style="width:100%; display:block; text-align:center; font-size:16px; padding:18px;">
+      Get Instant Access →
+    </a>
+    <p class="price-note">Secure payment via Gumroad · Instant download · Works on all devices</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <h2>Questions?</h2>
+  <div class="faq-item">
+    <div class="faq-q">Who is this for? <span>+</span></div>
+    <div class="faq-a">Any freelancer — beginner or experienced — who has skills but struggles to find and land paying clients consistently. If you've tried cold emails and DMs with no results, this guide is built for your exact situation.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Do I need experience to use this? <span>+</span></div>
+    <div class="faq-a">No. The guide is specifically designed for people starting from zero. It includes a route to get your first case study without having a client first — so you can break the catch-22 loop.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">What format is the guide? <span>+</span></div>
+    <div class="faq-a">It's a PDF you can download instantly after purchase. Works on mobile, tablet, and desktop. You can also print it if you prefer a physical copy.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">What if it doesn't work for me? <span>+</span></div>
+    <div class="faq-a">If you try at least 3 steps from the guide and don't see any results within 30 days, reach out and I'll personally help you figure out what's blocking you — at no extra charge.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">How is this different from free advice online? <span>+</span></div>
+    <div class="faq-a">This wasn't written from a blog post — it was built from real conversations with real struggling freelancers. Every chapter solves a specific problem they actually described. The templates are ready to send today, not vague advice you have to figure out yourself.</div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <h2>Stop Planning.<br>Start Landing.</h2>
+  <p>Every day you wait is another day someone else gets the client you could have had.</p>
+  <a href="#pricing" class="btn-white">Get The System Now →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 The First Client System · Built for freelancers who are serious about results</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
